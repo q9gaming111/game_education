@@ -1,0 +1,17 @@
+{
+  "name": "Đảo Nhí Phiêu Lưu - Học Động Vật, Màu Sắc, Số Đếm",
+  "short_name": "Đảo Nhí",
+  "description": "Game đi map tương tác cho bé 2–5 tuổi học Động vật, Màu sắc và Số đếm.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#38bdf8",
+  "theme_color": "#38bdf8",
+  "icons": [
+    {
+      "src": "/assets/animals/cartoon/lion.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
