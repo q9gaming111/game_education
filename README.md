@@ -1,3 +1,4 @@
+<!-- CI/CD trigger: Đảo Nhí Phiêu Lưu -->
 # Đảo Nhí Phiêu Lưu — WebApp Game Giáo Dục Cho Bé 2–5 Tuổi
 
 Trò chơi giáo dục tương tác dạng bản đồ phiêu lưu tối ưu cho **iPad** và **iPhone 13 Pro Max** (hỗ trợ PWA Fullscreen trên iOS Safari, lưu tiến độ 100% qua `localStorage`).
