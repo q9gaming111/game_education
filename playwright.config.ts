@@ -1,5 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
+const isCI = Boolean(
+  (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.CI,
+);
+
 export default defineConfig({
   testDir: './tests',
   timeout: 45_000,
@@ -7,11 +11,11 @@ export default defineConfig({
     timeout: 10_000,
   },
   fullyParallel: false,
-  retries: 0,
-  reporter: [['list']],
+  retries: isCI ? 1 : 0,
+  reporter: isCI ? [['github'], ['list']] : [['list']],
   use: {
     baseURL: 'http://localhost:5173',
-    channel: 'chrome',
+    channel: isCI ? undefined : 'chrome',
     headless: true,
     reducedMotion: 'reduce',
     launchOptions: {
@@ -22,7 +26,7 @@ export default defineConfig({
   webServer: {
     command: 'npx vite --port 5173 --strictPort',
     url: 'http://localhost:5173',
-    reuseExistingServer: true,
+    reuseExistingServer: !isCI,
     timeout: 30_000,
   },
 });

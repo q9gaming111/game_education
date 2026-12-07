@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { VisualStyle } from '../types/game';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface AssetImageProps {
   cartoonSrc?: string;
@@ -49,7 +50,7 @@ export function AssetImage({
 
   return (
     <img
-      src={src}
+      src={resolveAssetUrl(src)}
       alt={alt}
       loading="lazy"
       decoding="async"

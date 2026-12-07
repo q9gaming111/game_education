@@ -1,12 +1,14 @@
 import { NUMBERS } from '../data/numbers';
 import type { AnimalId, AnimalItem, LanguageMode } from '../types/game';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 export type SfxType = 'tap' | 'correct' | 'wrong' | 'pop' | 'star' | 'victory';
 
 const AUDIO_ASSET_VERSION = 'v2';
 
 function withVersion(url: string): string {
-  return url.includes('?') ? `${url}&${AUDIO_ASSET_VERSION}` : `${url}?${AUDIO_ASSET_VERSION}`;
+  const resolved = resolveAssetUrl(url);
+  return resolved.includes('?') ? `${resolved}&${AUDIO_ASSET_VERSION}` : `${resolved}?${AUDIO_ASSET_VERSION}`;
 }
 
 class AudioEngine {

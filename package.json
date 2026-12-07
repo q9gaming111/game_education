@@ -6,6 +6,7 @@
   "scripts": {
     "fetch-assets": "node scripts/fetch-assets.mjs",
     "generate-voices": "node scripts/generate-voice-assets.mjs",
+    "audit:assets": "node scripts/audit-assets.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
