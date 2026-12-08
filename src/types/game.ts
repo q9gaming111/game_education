@@ -154,6 +154,7 @@ export type MiniGameType =
   | 'find-number'
   | 'number-balloons'
   | 'match-number-face'
+  | 'number-party'
   | 'shape-sorter'
   | 'shape-classify'
   | 'shape-builder';

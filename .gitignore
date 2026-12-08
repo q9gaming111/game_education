@@ -17,3 +17,7 @@ blob-report/
 Thumbs.db
 .env
 .env.*
+
+# Python cache
+__pycache__/
+*.pyc

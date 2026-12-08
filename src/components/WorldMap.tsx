@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { ANIMAL_CHAPTERS, type AnimalChapterMeta } from '../data/animalLevels';
-import { getLevelsForWorld, WORLDS } from '../data/levels';
+import { getLevelsForWorld, WORLD_CHAPTERS, WORLDS, type WorldChapterMeta } from '../data/levels';
 import { getWorldStars, isLevelUnlocked } from '../storage/progressStorage';
 import type { LevelConfig, PersistedGameData, WorldId } from '../types/game';
 import { AssetImage } from './AssetImage';
@@ -18,7 +17,7 @@ interface WorldMapProps {
 
 interface MapSection {
   key: string;
-  chapter?: AnimalChapterMeta;
+  chapter?: WorldChapterMeta;
   levels: LevelConfig[];
 }
 
@@ -49,18 +48,21 @@ export function WorldMap({
   const worldMaxStars = worldLevels.length * 3;
   const { visualStyle, soundEnabled } = progress.settings;
 
-  const isMultiChapter = worldId === 'animals' && worldLevels.length > 15;
+  const chapters = WORLD_CHAPTERS[worldId] ?? [];
+  const isMultiChapter = worldLevels.length > 15 && chapters.length > 1;
 
   const sections: MapSection[] = useMemo(() => {
     if (!isMultiChapter) {
       return [{ key: worldId, levels: worldLevels }];
     }
-    return ANIMAL_CHAPTERS.map((ch) => ({
-      key: `ch-${ch.id}`,
-      chapter: ch,
-      levels: worldLevels.filter((l) => l.orderInWorld >= ch.startOrder && l.orderInWorld <= ch.endOrder),
-    })).filter((s) => s.levels.length > 0);
-  }, [isMultiChapter, worldId, worldLevels]);
+    return chapters
+      .map((ch) => ({
+        key: `${worldId}-ch-${ch.id}`,
+        chapter: ch,
+        levels: worldLevels.filter((l) => l.orderInWorld >= ch.startOrder && l.orderInWorld <= ch.endOrder),
+      }))
+      .filter((s) => s.levels.length > 0);
+  }, [chapters, isMultiChapter, worldId, worldLevels]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -154,10 +156,10 @@ export function WorldMap({
           </div>
         </div>
 
-        {/* Sticky Quick Chapter Jump Bar for 100-Level Animals Map */}
+        {/* Sticky Quick Chapter Jump Bar for Multi-Chapter Maps */}
         {isMultiChapter && (
           <div className="no-scrollbar mx-auto mt-2 flex max-w-4xl items-center gap-1.5 overflow-x-auto pb-0.5">
-            {ANIMAL_CHAPTERS.map((ch) => {
+            {chapters.map((ch) => {
               const isCurrentCh = unlockedOrder >= ch.startOrder && unlockedOrder <= ch.endOrder;
               return (
                 <button

@@ -190,7 +190,7 @@ test.describe('Đảo Nhí Phiêu Lưu — UI/UX Automation Suite (iPhone 13 Pro
     expect(errors).toEqual([]);
   });
 
-  test('2. 2-Tier Cartoon Map UX: 4 Topic Islands -> Vertical Trail Maps (100 Animal, 5 Color, 5 Numeral, 12 Shape)', async ({
+  test('2. 2-Tier Cartoon Map UX: 4 Topic Islands -> Vertical Trail Maps (100 Animal, 35 Color, 35 Numeral, 42 Shape)', async ({
     page,
   }) => {
     await page.setViewportSize(IPHONE_13_PRO_MAX);
@@ -206,23 +206,26 @@ test.describe('Đảo Nhí Phiêu Lưu — UI/UX Automation Suite (iPhone 13 Pro
     await expect(page.getByRole('button', { name: /Màn 2: Đồng Cỏ & Thú Cưng/i })).toBeDisabled();
     await expect(page.getByRole('button', { name: /91–100/ })).toBeVisible();
 
-    // Colors vertical map: 5 levels, Màn 1 unlocked immediately
+    // Colors vertical map: 35 levels (5 + 30), 4 chapter jump pills, Màn 1 unlocked immediately
     await page.getByRole('button', { name: 'Quay về bản đồ chủ đề' }).click();
     await page.getByRole('button', { name: /Chọn chủ đề Thung Lũng Màu Sắc/i }).click();
-    await expect(page.locator('main button[aria-label^="Màn "]')).toHaveCount(5);
+    await expect(page.locator('main button[aria-label^="Màn "]')).toHaveCount(35);
     await expect(page.getByRole('button', { name: /Màn 1: Ba Màu Cơ Bản/i })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /28–35/ })).toBeVisible();
 
-    // Numbers vertical map: 5 levels, Màn 1 unlocked immediately
+    // Numbers vertical map: 35 levels (5 + 30), 4 chapter jump pills, Màn 1 unlocked immediately
     await page.getByRole('button', { name: 'Quay về bản đồ chủ đề' }).click();
     await page.getByRole('button', { name: /Chọn chủ đề Đảo Chữ Số 1–10/i }).click();
-    await expect(page.locator('main button[aria-label^="Màn "]')).toHaveCount(5);
+    await expect(page.locator('main button[aria-label^="Màn "]')).toHaveCount(35);
     await expect(page.getByRole('button', { name: /Màn 1: Mặt Số 1 – 3/i })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /28–35/ })).toBeVisible();
 
-    // Shapes vertical map: 12 levels, Màn 1 unlocked immediately
+    // Shapes vertical map: 42 levels (12 + 30), 5 chapter jump pills, Màn 1 unlocked immediately
     await page.getByRole('button', { name: 'Quay về bản đồ chủ đề' }).click();
     await page.getByRole('button', { name: /Chọn chủ đề Đảo Hình Khối/i }).click();
-    await expect(page.locator('main button[aria-label^="Màn "]')).toHaveCount(12);
+    await expect(page.locator('main button[aria-label^="Màn "]')).toHaveCount(42);
     await expect(page.getByRole('button', { name: /Màn 1: Khuôn Hình Cơ Bản/i })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /36–42/ })).toBeVisible();
   });
 
   test('3. Audio UX Sequencing & Zero-Fail Guidance: animal cry before question, post-answer waits for full audio', async ({
@@ -339,11 +342,11 @@ test.describe('Đảo Nhí Phiêu Lưu — UI/UX Automation Suite (iPhone 13 Pro
       timeout: 5000,
     });
 
-    // Unlock all 122 levels and close
-    await page.getByRole('button', { name: /Mở khóa tất cả 122 màn/i }).click();
+    // Unlock all 212 levels and close
+    await page.getByRole('button', { name: /Mở khóa tất cả 212 màn/i }).click();
     await page.getByRole('button', { name: 'Đóng' }).click();
 
-    // Enter Đảo Chữ Số 1-10 -> verify Level 3 (Number Balloons) & Level 5 (Match Numeral Face)
+    // Enter Đảo Chữ Số 1-10 -> verify Level 3 (Number Balloons), Level 5 (Match Numeral Face) & new Level 35 (Number Party)
     await page.getByRole('button', { name: /Chọn chủ đề Đảo Chữ Số 1–10/i }).click();
     await page.getByRole('button', { name: /Màn 3: Bong Bóng Số 1 – 6/i }).click();
     await expect(page.locator('main button.toy-btn')).toHaveCount(4);
@@ -354,6 +357,13 @@ test.describe('Đảo Nhí Phiêu Lưu — UI/UX Automation Suite (iPhone 13 Pro
     await expect(page.locator('main button.toy-btn')).toHaveCount(5);
     const stageText = (await page.locator('main').textContent()) ?? '';
     expect(stageText).not.toMatch(/[+\-=×÷?]/);
+
+    // Verify new expanded Numbers Level 35 is 100% pure numeral face recognition (zero math)
+    await page.getByRole('button', { name: 'Quay về bản đồ màn chơi' }).click();
+    await page.getByRole('button', { name: /Màn 35: Siêu Sao Mặt Số 1 – 10/i }).click();
+    const lvl35Text = (await page.locator('main').textContent()) ?? '';
+    expect(lvl35Text).not.toMatch(/[+\-=×÷?]/);
+    await expect(page.locator('section button')).toContainText(/Số/);
   });
 
   test('5. 100-Animal & 8-Shape ExploreDeck habitats, Cartoon <-> Real Photo integrity & localStorage persistence', async ({
@@ -420,7 +430,9 @@ test.describe('Đảo Nhí Phiêu Lưu — UI/UX Automation Suite (iPhone 13 Pro
     await expect(page.getByRole('button', { name: 'Đổi kiểu hình ảnh' })).toContainText('Ảnh thật');
   });
 
-  test('6. Shape Drag-and-Drop (Sorter + Blueprint Builder) & New Animal Quiz Modes', async ({ page }) => {
+  test('6. Shape Drag-and-Drop (1.5x Pieces, No Title, Sorter + New Blueprint Builders) & Expanded Worlds', async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text());
@@ -430,7 +442,7 @@ test.describe('Đảo Nhí Phiêu Lưu — UI/UX Automation Suite (iPhone 13 Pro
     await page.setViewportSize(IPAD_LANDSCAPE);
     await startFromSplash(page);
 
-    // 1) Test Shape Sorter Drag-and-Drop on Đảo Hình Khối Màn 1
+    // 1) Test Shape Sorter Drag-and-Drop on Đảo Hình Khối Màn 1 (iPad Landscape 1180x820)
     await page.getByRole('button', { name: /Chọn chủ đề Đảo Hình Khối/i }).click();
     await page.getByRole('button', { name: /Màn 1: Khuôn Hình Cơ Bản/i }).click();
 
@@ -439,26 +451,83 @@ test.describe('Đảo Nhí Phiêu Lưu — UI/UX Automation Suite (iPhone 13 Pro
     const expectedShape = await targetSlot.getAttribute('data-accept-shape');
     expect(expectedShape).toBeTruthy();
 
+    // Verify 1.5x bare shapes (>= 172x172px on iPad) with ZERO visible title, ZERO square border & transparent background
+    const allPieces = page.locator('.shape-piece-btn');
+    const pieceCount = await allPieces.count();
+    expect(pieceCount).toBeGreaterThanOrEqual(3);
+    for (let i = 0; i < pieceCount; i++) {
+      const piece = allPieces.nth(i);
+      const visibleText = ((await piece.textContent()) ?? '').trim();
+      expect(visibleText, 'Draggable shape piece must have NO visible text title').toBe('');
+      const aria = await piece.getAttribute('aria-label');
+      expect(aria, 'Draggable shape piece must retain aria-label').toBeTruthy();
+
+      const pieceStyle = await piece.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return {
+          borderTopWidth: cs.borderTopWidth,
+          bg: cs.backgroundColor,
+          boxShadow: cs.boxShadow,
+        };
+      });
+      expect(pieceStyle.borderTopWidth, 'Draggable shape piece must have NO square border').toBe('0px');
+      expect(pieceStyle.bg, 'Draggable shape piece must have transparent background').toBe(
+        'rgba(0, 0, 0, 0)',
+      );
+      expect(pieceStyle.boxShadow, 'Draggable shape piece must have NO rectangular box-shadow').toBe(
+        'none',
+      );
+
+      const svgBox = await piece.locator('svg').boundingBox();
+      expect(svgBox).not.toBeNull();
+      expect(svgBox!.width).toBeGreaterThanOrEqual(172);
+      expect(svgBox!.height).toBeGreaterThanOrEqual(172);
+    }
+
+    // Verify zero overflow on iPad Landscape (1180x820)
+    const ipadShapeOverflow = await page.evaluate(() => ({
+      sw: document.documentElement.scrollWidth,
+      sh: document.documentElement.scrollHeight,
+    }));
+    expect(ipadShapeOverflow.sw).toBeLessThanOrEqual(IPAD_LANDSCAPE.width);
+    expect(ipadShapeOverflow.sh).toBeLessThanOrEqual(IPAD_LANDSCAPE.height);
+
+    // Verify 1.5x bare piece size (>= 138x138px) & zero overflow on iPhone 13 Pro Max (428x926)
+    await page.setViewportSize(IPHONE_13_PRO_MAX);
+    const mobileSvgBox = await allPieces.first().locator('svg').boundingBox();
+    expect(mobileSvgBox).not.toBeNull();
+    expect(mobileSvgBox!.width).toBeGreaterThanOrEqual(138);
+    expect(mobileSvgBox!.height).toBeGreaterThanOrEqual(138);
+    const mobileShapeOverflow = await page.evaluate(() => ({
+      sw: document.documentElement.scrollWidth,
+      sh: document.documentElement.scrollHeight,
+    }));
+    expect(mobileShapeOverflow.sw).toBeLessThanOrEqual(IPHONE_13_PRO_MAX.width);
+    expect(mobileShapeOverflow.sh).toBeLessThanOrEqual(IPHONE_13_PRO_MAX.height);
+
+    // Switch back to iPad Landscape for drag-and-drop interaction
+    await page.setViewportSize(IPAD_LANDSCAPE);
+
     const wrongPiece = page.locator(`.shape-piece-btn:not([data-shape="${expectedShape}"])`).first();
     const rightPiece = page.locator(`.shape-piece-btn[data-shape="${expectedShape}"]`).first();
 
-    // Drag wrong piece twice -> zero-fail bounce-back & golden hint glow on right piece
+    // Drag wrong piece twice -> zero-fail bounce-back & contour golden hint glow on right piece
     await dragPieceToSlot(page, wrongPiece, targetSlot);
     await page.waitForTimeout(200);
     await dragPieceToSlot(page, wrongPiece, targetSlot);
-    await expect(rightPiece).toHaveClass(/ring-amber-300/);
+    await expect(rightPiece).toHaveAttribute('data-hint', 'true');
 
     // Drag matching piece into slot -> round solved praise appears
     await dragPieceToSlot(page, rightPiece, targetSlot);
     await expect(page.locator('section button')).toContainText(/Giỏi quá!|Tuyệt vời!/);
 
-    // 2) Unlock all levels via localStorage -> test Shape Builder (Màn 9: Xây Ngôi Nhà)
+    // 2) Unlock all 212 levels via localStorage -> test Shape Builder (Màn 9 & new Màn 42)
     await page.evaluate(() => {
       const key = 'edu_kid_adventure_v1';
       const data = JSON.parse(window.localStorage.getItem(key) || '{}');
       data.version = 1;
-      data.unlockedLevel = 122;
-      data.unlockedByWorld = { animals: 100, colors: 5, numbers: 5, shapes: 12 };
+      data.unlockedLevel = 212;
+      data.unlockedByWorld = { animals: 100, colors: 35, numbers: 35, shapes: 42 };
       window.localStorage.setItem(key, JSON.stringify(data));
     });
     await page.reload();
@@ -480,7 +549,36 @@ test.describe('Đảo Nhí Phiêu Lưu — UI/UX Automation Suite (iPhone 13 Pro
     }
     await expect(page.locator('section button')).toContainText(/Hoan hô!/);
 
-    // 3) Test new Animal Habitat Quiz level (Màn 7) renders clue + 4 non-overlapping cards cleanly
+    // Test new expanded Shape Builder Level 42 (4-piece Car blueprint) -> zero overflow on iPad Landscape & solvable
+    await page.getByRole('button', { name: 'Quay về bản đồ màn chơi' }).click();
+    await page.getByRole('button', { name: /Màn 42: Đại Kiến Trúc Sư Đảo Hình Khối/i }).click();
+    const bp42Overflow = await page.evaluate(() => ({
+      sw: document.documentElement.scrollWidth,
+      sh: document.documentElement.scrollHeight,
+    }));
+    expect(bp42Overflow.sw).toBeLessThanOrEqual(IPAD_LANDSCAPE.width);
+    expect(bp42Overflow.sh).toBeLessThanOrEqual(IPAD_LANDSCAPE.height);
+
+    const bp42Slots = page.locator('[data-slot-id]');
+    const bp42Count = await bp42Slots.count();
+    expect(bp42Count).toBeGreaterThanOrEqual(4);
+    for (let i = 0; i < bp42Count; i++) {
+      const slot = bp42Slots.nth(i);
+      const shapeNeeded = await slot.getAttribute('data-accept-shape');
+      const piece = page.locator(`.shape-piece-btn[data-shape="${shapeNeeded}"]:not([disabled])`).first();
+      await dragPieceToSlot(page, piece, slot);
+      await page.waitForTimeout(120);
+    }
+    await expect(page.locator('section button')).toContainText(/Hoan hô!/);
+
+    // 3) Test new expanded Colors Level 35 renders cleanly with zero broken images
+    await page.getByRole('button', { name: 'Quay về bản đồ màn chơi' }).click();
+    await page.getByRole('button', { name: 'Quay về bản đồ chủ đề' }).click();
+    await page.getByRole('button', { name: /Chọn chủ đề Thung Lũng Màu Sắc/i }).click();
+    await page.getByRole('button', { name: /Màn 35: Nhà Vô Địch Sắc Màu/i }).click();
+    await expect(page.locator('main button.toy-btn')).toHaveCount(4);
+
+    // 4) Test Animal Habitat Quiz level (Màn 7) renders clue + 4 non-overlapping cards cleanly
     await page.getByRole('button', { name: 'Quay về bản đồ màn chơi' }).click();
     await page.getByRole('button', { name: 'Quay về bản đồ chủ đề' }).click();
     await page.getByRole('button', { name: /Chọn chủ đề Thế Giới Động Vật/i }).click();
@@ -488,6 +586,131 @@ test.describe('Đảo Nhí Phiêu Lưu — UI/UX Automation Suite (iPhone 13 Pro
     await expect(page.locator('main button.toy-btn')).toHaveCount(4);
     await expect(page.locator('section button')).toContainText(/sống/);
 
+    expect(errors).toEqual([]);
+  });
+
+  test('7. All 100 Animal Sounds Audit: HTTP 200 audio/*, browser AudioContext decode, non-silent RMS & ExploreDeck playback', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    const audioResponses: { url: string; status: number; contentType: string }[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('response', (res) => {
+      if (res.url().includes('/assets/audio/animals/') && !res.url().includes('manifest.json')) {
+        audioResponses.push({
+          url: res.url(),
+          status: res.status(),
+          contentType: (res.headers()['content-type'] ?? '').toLowerCase(),
+        });
+      }
+    });
+
+    await page.setViewportSize(IPAD_LANDSCAPE);
+    await startFromSplash(page);
+
+    // 1) Decode and acoustically verify ALL 100 animal audio files in real browser AudioContext
+    const audit = await page.evaluate(async () => {
+      const manifestRes = await fetch('/assets/audio/animals/manifest.json?v2');
+      if (!manifestRes.ok) {
+        return { total: 0, failures: [`manifest HTTP ${manifestRes.status}`] };
+      }
+      const manifest = (await manifestRes.json()) as Record<string, string>;
+      const entries = Object.entries(manifest);
+      const AudioCtx = window.AudioContext;
+      const ctx = new AudioCtx();
+      const failures: string[] = [];
+
+      // Process in batches of 10 to keep Chromium AudioContext decoding crisp & fast
+      for (let i = 0; i < entries.length; i += 10) {
+        const batch = entries.slice(i, i + 10);
+        await Promise.all(
+          batch.map(async ([id, url]) => {
+            try {
+              const res = await fetch(`${url}?v2`);
+              const ct = (res.headers.get('content-type') ?? '').toLowerCase();
+              if (res.status !== 200) {
+                failures.push(`${id}: HTTP ${res.status} (${url})`);
+                return;
+              }
+              if (!ct.includes('audio/') && !ct.includes('application/octet-stream')) {
+                failures.push(`${id}: invalid Content-Type "${ct}" (${url})`);
+                return;
+              }
+              const buf = await res.arrayBuffer();
+              if (buf.byteLength < 1000) {
+                failures.push(`${id}: too small (${buf.byteLength} B)`);
+                return;
+              }
+              const decoded = await ctx.decodeAudioData(buf);
+              if (decoded.duration < 0.5 || decoded.duration > 8.5) {
+                failures.push(`${id}: unexpected duration ${decoded.duration.toFixed(2)}s`);
+                return;
+              }
+              const ch = decoded.getChannelData(0);
+              let peak = 0;
+              let sumSq = 0;
+              for (let k = 0; k < ch.length; k++) {
+                const v = Math.abs(ch[k]);
+                if (v > peak) peak = v;
+                sumSq += v * v;
+              }
+              const rms = Math.sqrt(sumSq / ch.length);
+              if (peak < 0.15 || rms < 0.015) {
+                failures.push(`${id}: too quiet (peak=${peak.toFixed(3)}, rms=${rms.toFixed(3)})`);
+              }
+            } catch (err) {
+              failures.push(`${id}: decode error (${String(err)})`);
+            }
+          }),
+        );
+      }
+      await ctx.close();
+      return { total: entries.length, failures };
+    });
+
+    expect(audit.total).toBe(100);
+    expect(audit.failures, `Failed animal sounds:\n${audit.failures.join('\n')}`).toEqual([]);
+
+    // 2) Interactive UI playback check across all 5 habitats (including fixed rooster.mp3 + newly upgraded species)
+    await page.getByRole('button', { name: 'Mở thẻ học tự do' }).click();
+    const deck = page.locator('div.fixed.inset-0.z-40');
+    const deckCards = deck.locator('main button.toy-btn');
+    await expect(deckCards).toHaveCount(100);
+
+    const spotChecks: { tab: RegExp; animal: string; filePrefix: string }[] = [
+      { tab: /🏡 Nông trại/i, animal: 'Gà Trống', filePrefix: '/rooster.mp3' },
+      { tab: /🏡 Nông trại/i, animal: 'Con Dê', filePrefix: '/goat.wav' },
+      { tab: /🏡 Nông trại/i, animal: 'Con Lừa', filePrefix: '/donkey.wav' },
+      { tab: /🦁 Rừng xanh/i, animal: 'Chó Sói', filePrefix: '/wolf.wav' },
+      { tab: /🦁 Rừng xanh/i, animal: 'Con Cáo', filePrefix: '/fox.wav' },
+      { tab: /🦁 Rừng xanh/i, animal: 'Hà Mã', filePrefix: '/hippo.mp3' },
+      { tab: /🦜 Chim trời/i, animal: 'Đại Bàng', filePrefix: '/eagle.wav' },
+      { tab: /🦜 Chim trời/i, animal: 'Con Vẹt', filePrefix: '/parrot.wav' },
+      { tab: /🦜 Chim trời/i, animal: 'Chim Công', filePrefix: '/peacock.wav' },
+      { tab: /🌊 Dưới biển/i, animal: 'Cá Voi', filePrefix: '/whale.wav' },
+      { tab: /🦋 Côn trùng/i, animal: 'Con Ong', filePrefix: '/bee.wav' },
+      { tab: /🦋 Côn trùng/i, animal: 'Dế Mèn', filePrefix: '/cricket.mp3' },
+    ];
+
+    for (const item of spotChecks) {
+      await deck.getByRole('button', { name: item.tab }).click();
+      await deckCards.filter({ hasText: item.animal }).first().click();
+      await expect
+        .poll(
+          () =>
+            audioResponses.some(
+              (r) => r.url.includes(item.filePrefix) && r.status === 200 && r.contentType.includes('audio/'),
+            ),
+          { timeout: 5000 },
+        )
+        .toBe(true);
+    }
+
+    const badAudio = audioResponses.filter((r) => r.status !== 200 || !r.contentType.includes('audio/'));
+    expect(badAudio).toEqual([]);
     expect(errors).toEqual([]);
   });
 });

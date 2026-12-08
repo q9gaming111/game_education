@@ -31,11 +31,45 @@ async function main() {
   if (animalIds.length < 100) {
     throw new Error(`Expected >= 100 animal sound entries in manifest.json, got ${animalIds.length}`);
   }
+
+  // Cross-check src/data/animals.ts soundSrc extensions 1:1 against manifest.json & disk
+  const animalsTs = await readFile(path.join(ROOT, 'src', 'data', 'animals.ts'), 'utf8');
+  const tsExtMap = new Map();
+  for (const line of animalsTs.split(/\r?\n/)) {
+    const m = line.match(/makeAnimal\(\s*'([a-z0-9_]+)'[^)]*,\s*'(mp3|wav)'(?:\s*,\s*'[^']+')?\s*\)/);
+    if (m) tsExtMap.set(m[1], m[2]);
+  }
+  if (tsExtMap.size < 100) {
+    throw new Error(`Expected >= 100 makeAnimal() entries in src/data/animals.ts, parsed ${tsExtMap.size}`);
+  }
+
+  const LEGACY_SYNTH_SIZES = new Set([30444, 32044, 40044, 41644]);
   for (const id of animalIds) {
-    const rel = animalManifest[id].replace(/^\//, '');
-    const info = await stat(path.join(ROOT, 'public', rel));
+    const expectedPath = animalManifest[id];
+    const tsExt = tsExtMap.get(id);
+    if (!tsExt || !expectedPath.endsWith(`.${tsExt}`)) {
+      throw new Error(`animals.ts ext mismatch for ${id}: ts=${tsExt}, manifest=${expectedPath}`);
+    }
+    const rel = expectedPath.replace(/^\//, '');
+    const fullPath = path.join(ROOT, 'public', rel);
+    const info = await stat(fullPath);
     if (info.size < 1000) {
       throw new Error(`Animal audio ${rel} is too small (${info.size} B)`);
+    }
+    if (LEGACY_SYNTH_SIZES.has(info.size)) {
+      throw new Error(`Legacy synthetic sine-wave placeholder detected: ${rel} (${info.size} B)`);
+    }
+    const head = await readFile(fullPath);
+    if (rel.endsWith('.wav')) {
+      if (head.subarray(0, 4).toString('ascii') !== 'RIFF' || head.subarray(8, 12).toString('ascii') !== 'WAVE') {
+        throw new Error(`Invalid WAV header for ${rel}`);
+      }
+    } else if (rel.endsWith('.mp3')) {
+      const isId3 = head.subarray(0, 3).toString('ascii') === 'ID3';
+      const isMpegSync = head[0] === 0xff && (head[1] & 0xe0) === 0xe0;
+      if (!isId3 && !isMpegSync) {
+        throw new Error(`Invalid MP3 header for ${rel}`);
+      }
     }
   }
 

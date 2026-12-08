@@ -132,19 +132,18 @@ export function ShapeDragStage({
 
   const findNearestSlot = (centerX: number, centerY: number): string | null => {
     let bestId: string | null = null;
-    let bestDist = 96; // Generous toddler magnet snap radius in px
+    let bestDist = Infinity;
+    const maxSnapDist = 128; // Generous toddler magnet snap radius in px for 1.5x bare shapes
     for (const r of slotRectsRef.current) {
       const inside =
-        centerX >= r.left - 18 &&
-        centerX <= r.right + 18 &&
-        centerY >= r.top - 18 &&
-        centerY <= r.bottom + 18;
+        centerX >= r.left - 24 &&
+        centerX <= r.right + 24 &&
+        centerY >= r.top - 24 &&
+        centerY <= r.bottom + 24;
       const dist = Math.hypot(centerX - r.cx, centerY - r.cy);
-      if (inside || dist < bestDist) {
-        if (dist < bestDist || inside) {
-          bestDist = Math.min(dist, bestDist);
-          bestId = r.slotId;
-        }
+      if ((inside || dist < maxSnapDist) && dist < bestDist) {
+        bestDist = dist;
+        bestId = r.slotId;
       }
     }
     return bestId;
@@ -225,15 +224,15 @@ export function ShapeDragStage({
   const isBlueprint = puzzle.boardLayout === 'blueprint';
 
   return (
-    <div ref={stageRef} className="flex w-full max-w-3xl flex-col items-center gap-3 md:gap-5">
+    <div ref={stageRef} className="flex w-full max-w-4xl flex-col items-center gap-2.5 md:gap-4">
       {/* TARGET PUZZLE BOARD */}
       {isBlueprint ? (
-        <div className="relative flex w-full max-w-[360px] flex-col items-center rounded-[2rem] border-4 border-amber-200 border-b-8 border-b-amber-600/50 bg-gradient-to-b from-sky-100 via-amber-50 to-emerald-100 p-3 shadow-xl md:max-w-[440px]">
+        <div className="relative flex w-full max-w-[360px] flex-col items-center rounded-[2rem] border-4 border-amber-200 border-b-8 border-b-amber-600/50 bg-gradient-to-b from-sky-100 via-amber-50 to-emerald-100 p-2 shadow-xl md:max-w-[440px] md:p-2.5">
           <div className="mb-1 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-0.5 text-xs font-black text-violet-900 shadow-sm md:text-sm">
             <span>{puzzle.blueprintEmoji}</span>
             <span>{puzzle.blueprintTitleVi}</span>
           </div>
-          <div className="relative h-[220px] w-full md:h-[260px]">
+          <div className="relative h-[200px] w-full md:h-[224px]">
             {/* Decorative cartoon ground horizon */}
             <div className="pointer-events-none absolute right-2 bottom-1 left-2 h-8 rounded-2xl bg-emerald-300/60" />
             {puzzle.slots.map((slot) => {
@@ -291,13 +290,20 @@ export function ShapeDragStage({
           </div>
         </div>
       ) : (
-        <div className="flex w-full max-w-2xl flex-wrap items-center justify-center gap-4 rounded-[2rem] border-4 border-amber-200 border-b-8 border-b-amber-700/45 bg-gradient-to-b from-amber-100 to-orange-100 px-4 py-4 shadow-xl md:gap-8 md:py-6">
+        <div className="flex w-full max-w-3xl flex-wrap items-center justify-center gap-4 rounded-[2rem] border-4 border-amber-200 border-b-8 border-b-amber-700/45 bg-gradient-to-b from-amber-100 to-orange-100 px-4 py-3 shadow-xl md:gap-8 md:px-6 md:py-4">
           {puzzle.slots.map((slot) => {
             const filled = filledBySlot[slot.slotId];
             const isHovered = drag?.hoveredSlotId === slot.slotId;
             const isWrong = wrongSlotId === slot.slotId;
             const isHint = hintPair?.slotId === slot.slotId;
             const scale = slot.sizeScale ?? 1;
+            const slotFilter = isHovered
+              ? 'drop-shadow(0 0 12px rgba(245, 158, 11, 0.95))'
+              : isHint
+                ? 'drop-shadow(0 0 14px rgba(251, 191, 36, 1))'
+                : isWrong
+                  ? 'drop-shadow(0 0 12px rgba(244, 63, 94, 0.9))'
+                  : 'drop-shadow(0 4px 6px rgba(15, 23, 42, 0.14))';
 
             return (
               <button
@@ -308,15 +314,11 @@ export function ShapeDragStage({
                 data-filled={Boolean(filled)}
                 onClick={() => handleSlotTap(slot)}
                 aria-label={`Khuôn ${slot.labelVi ?? slot.acceptShape}`}
-                className={`relative flex min-h-[124px] min-w-[124px] flex-col items-center justify-center gap-1 rounded-3xl border-4 border-dashed bg-white/70 p-3 shadow-inner transition-transform md:min-h-[154px] md:min-w-[154px] ${
-                  isHovered
-                    ? 'scale-105 border-amber-500 bg-amber-50 ring-4 ring-amber-300'
-                    : isHint
-                      ? 'animate-pulse-ring border-amber-500 ring-8 ring-amber-300'
-                      : 'border-amber-400/80'
-                } ${isWrong ? 'animate-wobble border-rose-500 bg-rose-50' : ''}`}
+                className={`relative flex flex-col items-center justify-center gap-1 border-0 bg-transparent p-1 outline-none transition-transform ${
+                  isHovered ? 'scale-105' : ''
+                } ${isHint ? 'animate-bounce-soft' : ''} ${isWrong ? 'animate-wobble' : ''}`}
               >
-                <div style={{ transform: `scale(${scale})` }}>
+                <div style={{ transform: `scale(${scale})`, filter: slotFilter }}>
                   {filled ? (
                     <div className="animate-pop-in">
                       <ShapeGraphic
@@ -324,7 +326,7 @@ export function ShapeDragStage({
                         colorHex={filled.colorHex}
                         darkHex={filled.darkHex}
                         variant="block"
-                        className="h-20 w-20 md:h-24 md:w-24"
+                        className="h-28 w-28 md:h-[140px] md:w-[140px]"
                       />
                     </div>
                   ) : (
@@ -332,13 +334,13 @@ export function ShapeDragStage({
                       shape={slot.acceptShape}
                       colorHex={slot.hintColorHex ?? '#64748b'}
                       variant="slot"
-                      className="h-20 w-20 md:h-24 md:w-24"
+                      className="h-28 w-28 md:h-[140px] md:w-[140px]"
                     />
                   )}
                 </div>
 
                 {slot.acceptSize && (
-                  <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-black text-amber-950">
+                  <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-black text-amber-950 shadow-sm">
                     {slot.acceptSize === 'lg' ? 'TO' : 'NHỎ'}
                   </span>
                 )}
@@ -349,7 +351,7 @@ export function ShapeDragStage({
                   />
                 )}
                 {filled && (
-                  <span className="animate-pop-in absolute -top-2.5 -right-2 flex h-9 w-9 items-center justify-center rounded-full border-4 border-white bg-emerald-500 text-lg font-black text-white shadow">
+                  <span className="animate-pop-in absolute -top-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-4 border-white bg-emerald-500 text-lg font-black text-white shadow">
                     ✓
                   </span>
                 )}
@@ -359,8 +361,8 @@ export function ShapeDragStage({
         </div>
       )}
 
-      {/* DRAGGABLE PIECE TRAY */}
-      <div className="flex w-full max-w-2xl flex-wrap items-center justify-center gap-3 rounded-3xl border-4 border-white bg-white/85 px-3 py-3 shadow-lg md:gap-5 md:px-5 md:py-4">
+      {/* DRAGGABLE PIECE TRAY — Pure bare shapes (1.5x larger, zero square card border, zero text title) */}
+      <div className="flex w-full max-w-4xl flex-wrap items-center justify-center gap-3 px-1 py-1 md:flex-nowrap md:gap-3 lg:gap-6">
         {puzzle.pieces.map((piece) => {
           const isPlaced = placedPieceIds.has(piece.pieceId);
           const isDragging = drag?.pieceId === piece.pieceId;
@@ -368,6 +370,13 @@ export function ShapeDragStage({
           const isWrong = wrongPieceId === piece.pieceId;
           const isHint = hintPair?.pieceId === piece.pieceId;
           const scale = piece.sizeScale ?? 1;
+          const pieceFilter = isHint
+            ? 'drop-shadow(0 0 14px rgba(251, 191, 36, 0.98)) drop-shadow(0 6px 10px rgba(15, 23, 42, 0.22))'
+            : isSelected
+              ? 'drop-shadow(0 0 12px rgba(139, 92, 246, 0.95)) drop-shadow(0 6px 10px rgba(15, 23, 42, 0.22))'
+              : isDragging
+                ? 'drop-shadow(0 14px 18px rgba(15, 23, 42, 0.28))'
+                : 'drop-shadow(0 8px 10px rgba(15, 23, 42, 0.2))';
 
           return (
             <button
@@ -376,6 +385,8 @@ export function ShapeDragStage({
               disabled={isPlaced || solved}
               data-piece-id={piece.pieceId}
               data-shape={piece.shape}
+              data-hint={isHint ? 'true' : 'false'}
+              data-selected={isSelected ? 'true' : 'false'}
               aria-label={language === 'en' ? piece.labelEn : piece.labelVi}
               onPointerDown={(e) => handlePiecePointerDown(e, piece)}
               onPointerMove={handlePiecePointerMove}
@@ -384,28 +395,25 @@ export function ShapeDragStage({
               style={{
                 touchAction: 'none',
                 transform: isDragging
-                  ? `translate3d(${drag.dx}px, ${drag.dy}px, 0) scale(1.12)`
-                  : undefined,
+                  ? `translate3d(${drag.dx}px, ${drag.dy}px, 0) scale(1.1)`
+                  : isSelected
+                    ? 'scale(1.06)'
+                    : undefined,
                 zIndex: isDragging ? 60 : 10,
               }}
-              className={`shape-piece-btn relative flex min-h-[104px] min-w-[104px] cursor-grab flex-col items-center justify-center gap-1 rounded-3xl border-4 border-white border-b-8 border-b-slate-300 bg-slate-50 p-2.5 shadow-md select-none active:cursor-grabbing md:min-h-[126px] md:min-w-[126px] md:p-3 ${
+              className={`shape-piece-btn relative flex h-36 w-36 shrink-0 cursor-grab items-center justify-center border-0 bg-transparent p-0 outline-none select-none active:cursor-grabbing md:h-[180px] md:w-[180px] ${
                 isPlaced ? 'pointer-events-none scale-75 opacity-20' : ''
-              } ${isWrong ? 'animate-wobble' : ''} ${
-                isSelected ? 'ring-4 ring-violet-500 bg-violet-50' : ''
-              } ${isHint ? 'animate-pulse-ring ring-8 ring-amber-300' : ''}`}
+              } ${isWrong ? 'animate-wobble' : ''} ${isHint ? 'animate-bounce-soft' : ''}`}
             >
-              <div style={{ transform: `scale(${scale})` }}>
+              <div style={{ transform: `scale(${scale})`, filter: pieceFilter }}>
                 <ShapeGraphic
                   shape={piece.shape}
                   colorHex={piece.colorHex}
                   darkHex={piece.darkHex}
                   variant="block"
-                  className="h-16 w-16 md:h-20 md:w-20"
+                  className="h-36 w-36 md:h-[180px] md:w-[180px]"
                 />
               </div>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-black text-slate-800 shadow-sm md:text-sm">
-                {language === 'en' ? piece.labelEn : piece.labelVi}
-              </span>
             </button>
           );
         })}
