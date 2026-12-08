@@ -3,8 +3,10 @@ import { audioEngine } from '../audio/AudioEngine';
 import { ANIMALS } from '../data/animals';
 import { COLORS } from '../data/colors';
 import { NUMBERS } from '../data/numbers';
+import { SHAPES } from '../data/shapes';
 import type { AnimalHabitat, AnimalItem, GameSettings } from '../types/game';
 import { AssetImage } from './AssetImage';
+import { ShapeGraphic } from './ShapeGraphic';
 
 interface ExploreDeckProps {
   settings: GameSettings;
@@ -12,16 +14,25 @@ interface ExploreDeckProps {
   onToggleVisualStyle: () => void;
 }
 
-type TabId = 'animals' | 'colors' | 'numbers';
+type TabId = 'animals' | 'colors' | 'numbers' | 'shapes';
 type HabitatFilter = 'all' | AnimalHabitat;
 
+const HABITAT_COUNTS: Record<HabitatFilter, number> = {
+  all: ANIMALS.length,
+  farm: ANIMALS.filter((a) => a.habitat === 'farm').length,
+  wild: ANIMALS.filter((a) => a.habitat === 'wild').length,
+  water: ANIMALS.filter((a) => a.habitat === 'water').length,
+  sky: ANIMALS.filter((a) => a.habitat === 'sky').length,
+  insect: ANIMALS.filter((a) => a.habitat === 'insect').length,
+};
+
 const HABITAT_FILTERS: { id: HabitatFilter; label: string }[] = [
-  { id: 'all', label: '🐾 Tất cả (36)' },
-  { id: 'farm', label: '🏡 Nông trại' },
-  { id: 'wild', label: '🦁 Rừng xanh' },
-  { id: 'water', label: '🌊 Dưới biển' },
-  { id: 'sky', label: '🦜 Chim trời' },
-  { id: 'insect', label: '🦋 Côn trùng' },
+  { id: 'all', label: `🐾 Tất cả (${HABITAT_COUNTS.all})` },
+  { id: 'farm', label: `🏡 Nông trại (${HABITAT_COUNTS.farm})` },
+  { id: 'wild', label: `🦁 Rừng xanh (${HABITAT_COUNTS.wild})` },
+  { id: 'water', label: `🌊 Dưới biển (${HABITAT_COUNTS.water})` },
+  { id: 'sky', label: `🦜 Chim trời (${HABITAT_COUNTS.sky})` },
+  { id: 'insect', label: `🦋 Côn trùng (${HABITAT_COUNTS.insect})` },
 ];
 
 export function ExploreDeck({ settings, onClose, onToggleVisualStyle }: ExploreDeckProps) {
@@ -84,13 +95,14 @@ export function ExploreDeck({ settings, onClose, onToggleVisualStyle }: ExploreD
           </button>
         </div>
 
-        {/* 3 Big Topic Tabs */}
-        <div className="mx-auto mt-3 grid max-w-2xl grid-cols-3 gap-2">
+        {/* 4 Big Topic Tabs */}
+        <div className="mx-auto mt-3 grid max-w-3xl grid-cols-4 gap-1.5 sm:gap-2">
           {(
             [
               { id: 'animals', label: '🐾 Động Vật', active: 'bg-emerald-500 border-emerald-700 text-white' },
               { id: 'colors', label: '🎨 Màu Sắc', active: 'bg-pink-500 border-pink-700 text-white' },
               { id: 'numbers', label: '🔢 Chữ Số', active: 'bg-sky-500 border-sky-700 text-white' },
+              { id: 'shapes', label: '🔷 Hình Khối', active: 'bg-violet-500 border-violet-700 text-white' },
             ] as const
           ).map((t) => (
             <button
@@ -100,7 +112,7 @@ export function ExploreDeck({ settings, onClose, onToggleVisualStyle }: ExploreD
                 audioEngine.playSfx('tap');
                 setTab(t.id);
               }}
-              className={`toy-btn min-h-[48px] rounded-2xl border-b-4 px-2 py-2 text-sm font-black shadow md:text-lg ${
+              className={`toy-btn min-h-[46px] rounded-2xl border-b-4 px-1.5 py-2 text-xs font-black shadow sm:text-sm md:text-base ${
                 tab === t.id ? t.active : 'border-slate-300 bg-slate-50 text-slate-700'
               }`}
             >
@@ -109,7 +121,7 @@ export function ExploreDeck({ settings, onClose, onToggleVisualStyle }: ExploreD
           ))}
         </div>
 
-        {/* Habitat Filter Strip for 36 Animals */}
+        {/* Habitat Filter Strip for 100 Animals */}
         {tab === 'animals' && (
           <div className="no-scrollbar mx-auto mt-2.5 flex max-w-4xl items-center gap-2 overflow-x-auto pb-0.5">
             {HABITAT_FILTERS.map((f) => (
@@ -228,6 +240,45 @@ export function ExploreDeck({ settings, onClose, onToggleVisualStyle }: ExploreD
                   </span>
                   <span className="rounded-full bg-white px-3 py-0.5 text-sm font-black text-slate-900 md:text-base">
                     {language === 'en' ? num.wordEn : num.wordVi}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {tab === 'shapes' && (
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 md:gap-5">
+              {SHAPES.map((shape) => (
+                <button
+                  key={shape.id}
+                  type="button"
+                  onClick={() => {
+                    pulseCard(shape.id);
+                    audioEngine.playSfx('pop');
+                    void audioEngine.speakKey(
+                      `card_shape_${shape.id}`,
+                      shape.nameVi,
+                      shape.nameEn,
+                      language,
+                    );
+                  }}
+                  style={{ backgroundColor: shape.lightBg, borderBottomColor: shape.darkHex }}
+                  className={`toy-btn cv-auto flex min-h-[172px] flex-col items-center justify-center gap-2 rounded-3xl border-4 border-white border-b-8 p-4 shadow-md ${
+                    activeId === shape.id ? 'scale-105 ring-4 ring-amber-400' : ''
+                  }`}
+                >
+                  <ShapeGraphic
+                    shape={shape.id}
+                    colorHex={shape.colorHex}
+                    darkHex={shape.darkHex}
+                    variant="block"
+                    className="h-20 w-20 md:h-24 md:w-24"
+                  />
+                  <span className="rounded-full bg-white px-3 py-0.5 text-base font-black text-slate-900 shadow-sm">
+                    {language === 'en' ? shape.nameEn : shape.nameVi}
+                  </span>
+                  <span className="text-xs font-extrabold text-slate-600">
+                    {language === 'en' ? shape.exampleEn : shape.exampleVi}
                   </span>
                 </button>
               ))}

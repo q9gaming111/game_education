@@ -8,6 +8,7 @@ export const WORLD_MAX_LEVELS: Record<WorldId, number> = {
   animals: getLevelsForWorld('animals').length,
   colors: getLevelsForWorld('colors').length,
   numbers: getLevelsForWorld('numbers').length,
+  shapes: getLevelsForWorld('shapes').length,
 };
 
 export const DEFAULT_GAME_DATA: PersistedGameData = {
@@ -17,6 +18,7 @@ export const DEFAULT_GAME_DATA: PersistedGameData = {
     animals: 1,
     colors: 1,
     numbers: 1,
+    shapes: 1,
   },
   starsByLevel: {},
   settings: {
@@ -34,6 +36,10 @@ function clampWorldUnlock(world: WorldId, val: unknown): number {
   return Math.min(WORLD_MAX_LEVELS[world], Math.max(1, n));
 }
 
+function sumUnlocked(byWorld: Record<WorldId, number>): number {
+  return (byWorld.animals ?? 1) + (byWorld.colors ?? 1) + (byWorld.numbers ?? 1) + (byWorld.shapes ?? 1);
+}
+
 export function loadProgress(): PersistedGameData {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -43,14 +49,15 @@ export function loadProgress(): PersistedGameData {
       return structuredClone(DEFAULT_GAME_DATA);
     }
 
-    const legacyUnlockedAll = typeof parsed.unlockedLevel === 'number' && parsed.unlockedLevel >= 12;
-    const rawByWorld = parsed.unlockedByWorld;
+    const legacyUnlockedAll = typeof parsed.unlockedLevel === 'number' && parsed.unlockedLevel >= TOTAL_LEVELS;
+    const rawByWorld = parsed.unlockedByWorld as Partial<Record<WorldId, number>> | undefined;
 
     const unlockedByWorld: Record<WorldId, number> = rawByWorld
       ? {
           animals: clampWorldUnlock('animals', rawByWorld.animals),
           colors: clampWorldUnlock('colors', rawByWorld.colors),
           numbers: clampWorldUnlock('numbers', rawByWorld.numbers),
+          shapes: clampWorldUnlock('shapes', rawByWorld.shapes),
         }
       : legacyUnlockedAll
         ? { ...WORLD_MAX_LEVELS }
@@ -58,12 +65,13 @@ export function loadProgress(): PersistedGameData {
             animals: clampWorldUnlock('animals', parsed.unlockedLevel ?? 1),
             colors: 1,
             numbers: 1,
+            shapes: 1,
           };
 
     const rawSettings = parsed.settings;
     return {
       version: 1,
-      unlockedLevel: unlockedByWorld.animals + unlockedByWorld.colors + unlockedByWorld.numbers - 2,
+      unlockedLevel: sumUnlocked(unlockedByWorld) - 3,
       unlockedByWorld,
       starsByLevel: parsed.starsByLevel && typeof parsed.starsByLevel === 'object' ? { ...parsed.starsByLevel } : {},
       settings: {
@@ -107,14 +115,14 @@ export function recordLevelVictory(
     Math.max(currentWorldUnlocked, level.orderInWorld + 1),
   );
 
-  const unlockedByWorld = {
+  const unlockedByWorld: Record<WorldId, number> = {
     ...prev.unlockedByWorld,
     [level.world]: nextWorldUnlocked,
   };
 
   const next: PersistedGameData = {
     ...prev,
-    unlockedLevel: unlockedByWorld.animals + unlockedByWorld.colors + unlockedByWorld.numbers - 2,
+    unlockedLevel: sumUnlocked(unlockedByWorld) - 3,
     unlockedByWorld,
     starsByLevel: {
       ...prev.starsByLevel,
@@ -165,9 +173,5 @@ export function getTotalStars(data: PersistedGameData): number {
 }
 
 export function getTotalUnlockedCount(data: PersistedGameData): number {
-  return (
-    (data.unlockedByWorld.animals ?? 1) +
-    (data.unlockedByWorld.colors ?? 1) +
-    (data.unlockedByWorld.numbers ?? 1)
-  );
+  return sumUnlocked(data.unlockedByWorld);
 }

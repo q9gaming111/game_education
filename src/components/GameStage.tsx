@@ -7,6 +7,7 @@ import { NUMBERS } from '../data/numbers';
 import type { GameSettings, LevelConfig, RoundOption, RoundQuestion } from '../types/game';
 import { AssetImage } from './AssetImage';
 import { ConfettiOverlay } from './ConfettiOverlay';
+import { ShapeDragStage } from './ShapeDragStage';
 
 interface GameStageProps {
   level: LevelConfig;
@@ -52,7 +53,9 @@ export function GameStage({
   }, []);
 
   /**
-   * Plays target animal sound FIRST (awaited to completion), then reads the question aloud.
+   * Plays target animal sound FIRST on direct animal-recognition rounds,
+   * then reads the question aloud. On riddle rounds (habitat/food/trait),
+   * reads the riddle directly so the sound doesn't spoil the clue.
    */
   const playRoundPrompt = useCallback(
     async (q: RoundQuestion) => {
@@ -60,7 +63,14 @@ export function GameStage({
       const token = sequenceTokenRef.current;
       audioEngine.stopAllActiveAudio();
 
-      if (q.targetAnimalId) {
+      const playSoundBeforePrompt =
+        q.targetAnimalId &&
+        (q.kind === 'find-animal' ||
+          q.kind === 'animal-sound-quiz' ||
+          q.kind === 'animal-shadow' ||
+          q.kind === 'animal-match-card');
+
+      if (playSoundBeforePrompt && q.targetAnimalId) {
         const animal = ANIMALS_BY_ID[q.targetAnimalId];
         await audioEngine.playAnimalSound(animal);
         if (!mountedRef.current || token !== sequenceTokenRef.current) return;
@@ -156,7 +166,9 @@ export function GameStage({
       ? 'from-emerald-300 via-green-200 to-amber-100'
       : level.world === 'colors'
         ? 'from-pink-200 via-yellow-100 to-sky-200'
-        : 'from-sky-300 via-cyan-100 to-indigo-200';
+        : level.world === 'shapes'
+          ? 'from-violet-300 via-fuchsia-100 to-amber-100'
+          : 'from-sky-300 via-cyan-100 to-indigo-200';
 
   const showHintGlow = !solved && roundMistakes >= 2;
   const targetAnimal = round.targetAnimalId ? ANIMALS_BY_ID[round.targetAnimalId] : undefined;
@@ -259,6 +271,23 @@ export function GameStage({
 
       {/* Main Interactive Stage */}
       <main className="z-10 mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col items-center justify-center gap-3 py-2 md:gap-5">
+        {/* Interactive Shape Drag-and-Drop Stage */}
+        {round.shapePuzzle && (
+          <ShapeDragStage
+            puzzle={round.shapePuzzle}
+            language={language}
+            solved={solved}
+            showHintGlow={showHintGlow}
+            onMistake={() => {
+              setRoundMistakes((m) => m + 1);
+              setTotalMistakes((m) => m + 1);
+            }}
+            onPuzzleSolved={() => {
+              if (!solved) void finishRound(round);
+            }}
+          />
+        )}
+
         {/* Clue Box: Sound Quiz */}
         {round.kind === 'animal-sound-quiz' && targetAnimal && (
           <button
@@ -286,6 +315,56 @@ export function GameStage({
               visualStyle={solved ? visualStyle : 'cartoon'}
               silhouette={!solved}
               className="h-20 w-20 md:h-28 md:w-28"
+            />
+          </button>
+        )}
+
+        {/* Clue Box: Animal Habitat Quiz */}
+        {round.kind === 'animal-habitat-quiz' && round.habitatClue && (
+          <div
+            className={`flex items-center gap-3 rounded-3xl border-4 px-6 py-2.5 shadow-lg md:px-8 md:py-3.5 ${round.habitatClue.bgClass}`}
+          >
+            <span className="text-4xl md:text-5xl">{round.habitatClue.emoji}</span>
+            <span className="text-lg font-black md:text-2xl">
+              {language === 'en' ? round.habitatClue.titleEn : round.habitatClue.titleVi}
+            </span>
+          </div>
+        )}
+
+        {/* Clue Box: Animal Favorite Food Quiz */}
+        {round.kind === 'animal-food-quiz' && round.foodClue && (
+          <div className="flex items-center gap-3 rounded-3xl border-4 border-white bg-amber-100 px-6 py-2.5 text-amber-950 shadow-lg md:px-8 md:py-3.5">
+            <span className="text-4xl md:text-5xl">{round.foodClue.emoji}</span>
+            <span className="text-lg font-black md:text-2xl">
+              {language === 'en' ? round.foodClue.titleEn : round.foodClue.titleVi}
+            </span>
+          </div>
+        )}
+
+        {/* Clue Box: Animal Trait Riddle */}
+        {round.kind === 'animal-trait-quiz' && round.traitClue && (
+          <div className="flex items-center gap-3 rounded-3xl border-4 border-white bg-indigo-100 px-6 py-2.5 text-indigo-950 shadow-lg md:px-8 md:py-3.5">
+            <span className="text-4xl md:text-5xl">{round.traitClue.emoji}</span>
+            <span className="text-lg font-black md:text-2xl">
+              {language === 'en' ? round.traitClue.titleEn : round.traitClue.titleVi}
+            </span>
+          </div>
+        )}
+
+        {/* Clue Box: Animal Match Card */}
+        {round.kind === 'animal-match-card' && targetAnimal && (
+          <button
+            type="button"
+            onClick={() => void audioEngine.playAnimalSound(targetAnimal)}
+            className="toy-btn flex h-28 w-28 items-center justify-center rounded-3xl border-4 border-dashed border-emerald-500 bg-white p-2.5 shadow-xl md:h-36 md:w-36"
+          >
+            <AssetImage
+              cartoonSrc={targetAnimal.cartoonSrc}
+              realSrc={targetAnimal.realSrc}
+              emoji={targetAnimal.emoji}
+              alt="Hình mẫu"
+              visualStyle={visualStyle === 'cartoon' ? 'real' : 'cartoon'}
+              className="h-22 w-22 md:h-28 md:w-28"
             />
           </button>
         )}

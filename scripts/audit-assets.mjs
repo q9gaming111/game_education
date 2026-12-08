@@ -20,15 +20,16 @@ async function assertNonEmptyFiles(dir, expectedCount, ext) {
 }
 
 async function main() {
-  const cartoons = await assertNonEmptyFiles(path.join(ASSETS, 'animals', 'cartoon'), 36, '.svg');
-  const reals = await assertNonEmptyFiles(path.join(ASSETS, 'animals', 'real'), 36, '.jpg');
+  const cartoons = await assertNonEmptyFiles(path.join(ASSETS, 'animals', 'cartoon'), 100, '.svg');
+  const reals = await assertNonEmptyFiles(path.join(ASSETS, 'animals', 'real'), 100, '.jpg');
+  const shapes = await assertNonEmptyFiles(path.join(ASSETS, 'shapes'), 8, '.svg');
 
   const animalManifest = JSON.parse(
     await readFile(path.join(ASSETS, 'audio', 'animals', 'manifest.json'), 'utf8'),
   );
   const animalIds = Object.keys(animalManifest);
-  if (animalIds.length < 36) {
-    throw new Error(`Expected 36 animal sound entries in manifest.json, got ${animalIds.length}`);
+  if (animalIds.length < 100) {
+    throw new Error(`Expected >= 100 animal sound entries in manifest.json, got ${animalIds.length}`);
   }
   for (const id of animalIds) {
     const rel = animalManifest[id].replace(/^\//, '');
@@ -38,8 +39,13 @@ async function main() {
     }
   }
 
-  const viVoices = await assertNonEmptyFiles(path.join(ASSETS, 'audio', 'voice', 'vi'), 202, '.mp3');
-  const enVoices = await assertNonEmptyFiles(path.join(ASSETS, 'audio', 'voice', 'en'), 202, '.mp3');
+  const voiceManifest = JSON.parse(
+    await readFile(path.join(ASSETS, 'audio', 'voice', 'manifest.json'), 'utf8'),
+  );
+  const expectedVoiceCount = Array.isArray(voiceManifest.keys) ? Math.max(470, voiceManifest.keys.length) : 470;
+
+  const viVoices = await assertNonEmptyFiles(path.join(ASSETS, 'audio', 'voice', 'vi'), expectedVoiceCount, '.mp3');
+  const enVoices = await assertNonEmptyFiles(path.join(ASSETS, 'audio', 'voice', 'en'), expectedVoiceCount, '.mp3');
 
   const nonSouthern = [];
   for (const name of viVoices) {
@@ -53,7 +59,7 @@ async function main() {
   }
 
   console.log(
-    `Asset audit PASS: ${cartoons.length} cartoon SVGs, ${reals.length} real photos, ` +
+    `Asset audit PASS: ${cartoons.length} cartoon SVGs, ${reals.length} real photos, ${shapes.length} shape SVGs, ` +
       `${animalIds.length} animal sounds, ${viVoices.length} Southern VI MP3s (100% fff364c4), ${enVoices.length} EN MP3s.`,
   );
 }

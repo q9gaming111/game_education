@@ -111,6 +111,58 @@
   }
 }
 
+/* Cartoon Adventure Map Animations (GPU-only) */
+@keyframes waveDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, 3px, 0);
+  }
+}
+
+@keyframes cloudDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(26px, -4px, 0);
+  }
+}
+
+@keyframes boatBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(6px, -7px, 0) rotate(4deg);
+  }
+}
+
+@keyframes compassRock {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes swayGentle {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes routeFlow {
+  to {
+    stroke-dashoffset: -68;
+  }
+}
+
 .animate-pop-in {
   animation: popIn 0.2s cubic-bezier(0.22, 1.15, 0.36, 1) both;
   will-change: transform, opacity;
@@ -141,6 +193,36 @@
   will-change: transform, opacity;
 }
 
+.animate-wave-drift {
+  animation: waveDrift 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-cloud-drift {
+  animation: cloudDrift 9.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-boat-bob {
+  animation: boatBob 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-compass {
+  animation: compassRock 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-sway {
+  animation: swayGentle 3.8s ease-in-out infinite;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+.animate-route-flow {
+  animation: routeFlow 2.6s linear infinite;
+}
+
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: 176px;
@@ -167,7 +249,13 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-bounce-soft,
-  .animate-pulse-ring {
+  .animate-pulse-ring,
+  .animate-wave-drift,
+  .animate-cloud-drift,
+  .animate-boat-bob,
+  .animate-compass,
+  .animate-sway,
+  .animate-route-flow {
     animation: none !important;
   }
 }

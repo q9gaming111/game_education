@@ -16,6 +16,8 @@ class AudioEngine {
   private bufferCache = new Map<string, AudioBuffer | null>();
   private animalManifest: Record<string, string> | null = null;
   private manifestPromise: Promise<Record<string, string>> | null = null;
+  private voiceKeys: Set<string> | null = null;
+  private voiceManifestPromise: Promise<Set<string>> | null = null;
 
   private activeAnimalSource: AudioBufferSourceNode | null = null;
   private activeAnimalOsc: OscillatorNode | null = null;
@@ -68,6 +70,7 @@ class AudioEngine {
       }
     }
     void this.loadAnimalManifest();
+    void this.loadVoiceManifest();
   }
 
   public setSoundEnabled(enabled: boolean): void {
@@ -101,6 +104,25 @@ class AudioEngine {
         });
     }
     return this.manifestPromise;
+  }
+
+  private async loadVoiceManifest(): Promise<Set<string>> {
+    if (this.voiceKeys) return this.voiceKeys;
+    if (!this.voiceManifestPromise) {
+      this.voiceManifestPromise = fetch(withVersion('/assets/audio/voice/manifest.json'))
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((json: { keys?: string[] }) => {
+          const set = new Set<string>(Array.isArray(json.keys) ? json.keys : []);
+          this.voiceKeys = set;
+          return set;
+        })
+        .catch(() => {
+          const empty = new Set<string>();
+          this.voiceKeys = empty;
+          return empty;
+        });
+    }
+    return this.voiceManifestPromise;
   }
 
   private async loadAudioBuffer(url: string): Promise<AudioBuffer | null> {
@@ -361,13 +383,18 @@ class AudioEngine {
     sessionId: number,
   ): Promise<void> {
     if (!this.soundEnabled || sessionId !== this.voiceSessionId) return;
-    const url = `/assets/audio/voice/${lang}/${voiceKey}.mp3`;
-    const buffer = await this.loadAudioBuffer(url);
+    const keys = await this.loadVoiceManifest();
     if (sessionId !== this.voiceSessionId || !this.soundEnabled) return;
 
-    if (buffer) {
-      await this.playBufferOnce(buffer, sessionId);
-      return;
+    if (keys.size === 0 || keys.has(voiceKey)) {
+      const url = `/assets/audio/voice/${lang}/${voiceKey}.mp3`;
+      const buffer = await this.loadAudioBuffer(url);
+      if (sessionId !== this.voiceSessionId || !this.soundEnabled) return;
+
+      if (buffer) {
+        await this.playBufferOnce(buffer, sessionId);
+        return;
+      }
     }
 
     await this.speakBrowserSingle(fallbackText, lang === 'vi' ? 'vi-VN' : 'en-US', sessionId);

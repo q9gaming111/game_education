@@ -1,12 +1,24 @@
 import { ANIMALS, ANIMALS_BY_ID } from './animals';
+import {
+  ANIMAL_LEVELS,
+  buildAnimalMatchQuestion,
+  buildFoodQuestion,
+  buildHabitatQuestion,
+  buildTraitQuestion,
+  TRAIT_RIDDLES,
+} from './animalLevels';
 import { COLORS, COLORS_BY_ID } from './colors';
 import { NUMBERS } from './numbers';
+import { SHAPE_BLUEPRINTS, SHAPES, SHAPES_BY_ID, type ShapeBlueprintDef } from './shapes';
 import type {
   AnimalId,
   ColorId,
   LevelConfig,
   RoundOption,
   RoundQuestion,
+  ShapeId,
+  ShapePieceSpec,
+  ShapeSlotSpec,
   WorldId,
 } from '../types/game';
 
@@ -31,7 +43,7 @@ export const WORLDS: WorldMeta[] = [
     titleVi: 'Thế Giới Động Vật',
     titleEn: 'Animal World',
     shortTitleVi: 'Động Vật',
-    subtitleVi: '36 loài: Nông trại, Rừng xanh, Biển cả & Côn trùng',
+    subtitleVi: '100 loài & 100 bài tập: Nông trại, Rừng xanh, Biển cả & Côn trùng',
     badgeEmoji: '🐾',
     bgGradient: 'from-emerald-300 via-green-200 to-lime-200',
     cardGradient: 'from-emerald-400 via-green-500 to-teal-600',
@@ -83,176 +95,28 @@ export const WORLDS: WorldMeta[] = [
       '/assets/objects/blueberry.svg',
     ],
   },
-];
-
-export const LEVELS: LevelConfig[] = [
-  // ========= WORLD 1: ANIMALS (10 levels covering 36 species) =========
   {
-    id: 1,
-    world: 'animals',
-    orderInWorld: 1,
-    titleVi: 'Nông Trại Vui Vẻ',
-    titleEn: 'Happy Farm',
-    subtitleVi: 'Chó, Mèo, Gà, Vịt, Bò, Heo',
-    miniGame: 'find-animal',
-    roundsCount: 5,
-    iconSrc: '/assets/animals/cartoon/dog.svg',
-    iconEmoji: '🐶',
-    mapX: 30,
-    poolIds: ['dog', 'cat', 'chicken', 'duck', 'cow', 'pig'],
-  },
-  {
-    id: 2,
-    world: 'animals',
-    orderInWorld: 2,
-    titleVi: 'Đồng Cỏ & Thú Cưng',
-    titleEn: 'Meadow Friends',
-    subtitleVi: 'Ngựa, Cừu, Thỏ cùng bạn nông trại',
-    miniGame: 'find-animal',
-    roundsCount: 5,
-    iconSrc: '/assets/animals/cartoon/horse.svg',
-    iconEmoji: '🐴',
-    mapX: 70,
-    poolIds: ['horse', 'sheep', 'rabbit', 'dog', 'cat', 'duck'],
-    targetIds: ['horse', 'sheep', 'rabbit', 'cat', 'dog'],
-  },
-  {
-    id: 3,
-    world: 'animals',
-    orderInWorld: 3,
-    titleVi: 'Ai Kêu Ngoài Sân?',
-    titleEn: 'Who Makes That Sound?',
-    subtitleVi: 'Lắng nghe tiếng kêu đoán bạn thú',
-    miniGame: 'animal-sound-quiz',
-    roundsCount: 5,
-    iconSrc: '/assets/animals/cartoon/cat.svg',
-    iconEmoji: '🐱',
-    mapX: 32,
-    poolIds: ['dog', 'cat', 'chicken', 'duck', 'cow', 'pig', 'horse', 'sheep'],
-  },
-  {
-    id: 4,
-    world: 'animals',
-    orderInWorld: 4,
-    titleVi: 'Thảo Nguyên Hoang Dã',
-    titleEn: 'Wild Savanna',
-    subtitleVi: 'Sư tử, Hổ, Voi, Hươu cao cổ, Ngựa vằn',
-    miniGame: 'find-animal',
-    roundsCount: 5,
-    iconSrc: '/assets/animals/cartoon/lion.svg',
-    iconEmoji: '🦁',
-    mapX: 68,
-    poolIds: ['lion', 'tiger', 'elephant', 'giraffe', 'zebra'],
-  },
-  {
-    id: 5,
-    world: 'animals',
-    orderInWorld: 5,
-    titleVi: 'Khu Rừng Bí Ẩn',
-    titleEn: 'Forest Friends',
-    subtitleVi: 'Khỉ, Gấu trúc, Gấu nâu, Cáo',
-    miniGame: 'find-animal',
-    roundsCount: 5,
-    iconSrc: '/assets/animals/cartoon/panda.svg',
-    iconEmoji: '🐼',
-    mapX: 30,
-    poolIds: ['monkey', 'panda', 'bear', 'fox', 'tiger', 'elephant'],
-    targetIds: ['monkey', 'panda', 'bear', 'fox', 'elephant'],
-  },
-  {
-    id: 6,
-    world: 'animals',
-    orderInWorld: 6,
-    titleVi: 'Đôi Cánh Bầu Trời',
-    titleEn: 'Birds of the Sky',
-    subtitleVi: 'Chim sẻ, Cú mèo, Vẹt, Chim cánh cụt',
-    miniGame: 'find-animal',
-    roundsCount: 5,
-    iconSrc: '/assets/animals/cartoon/owl.svg',
-    iconEmoji: '🦉',
-    mapX: 70,
-    poolIds: ['bird', 'owl', 'parrot', 'penguin', 'duck'],
-    targetIds: ['bird', 'owl', 'parrot', 'penguin', 'owl'],
-  },
-  {
-    id: 7,
-    world: 'animals',
-    orderInWorld: 7,
-    titleVi: 'Khám Phá Đại Dương',
-    titleEn: 'Deep Ocean',
-    subtitleVi: 'Con Cá, Cá heo, Cá voi, Cá mập',
-    miniGame: 'find-animal',
-    roundsCount: 5,
-    iconSrc: '/assets/animals/cartoon/dolphin.svg',
-    iconEmoji: '🐬',
-    mapX: 32,
-    poolIds: ['fish', 'dolphin', 'whale', 'shark', 'turtle'],
-    targetIds: ['fish', 'dolphin', 'whale', 'shark', 'dolphin'],
-  },
-  {
-    id: 8,
-    world: 'animals',
-    orderInWorld: 8,
-    titleVi: 'Bạn Nhỏ Dưới Nước',
-    titleEn: 'Sea & Pond Critters',
-    subtitleVi: 'Bạch tuộc, Con Cua, Con Rùa, Con Ếch',
-    miniGame: 'find-animal',
-    roundsCount: 5,
-    iconSrc: '/assets/animals/cartoon/octopus.svg',
-    iconEmoji: '🐙',
-    mapX: 68,
-    poolIds: ['octopus', 'crab', 'turtle', 'frog', 'fish', 'whale'],
-    targetIds: ['octopus', 'crab', 'turtle', 'frog', 'crab'],
-  },
-  {
-    id: 9,
-    world: 'animals',
-    orderInWorld: 9,
-    titleVi: 'Khu Vườn Côn Trùng',
-    titleEn: 'Insect Garden',
-    subtitleVi: 'Ong, Bướm, Bọ rùa, Kiến, Ốc sên, Sâu bướm',
-    miniGame: 'find-animal',
-    roundsCount: 5,
-    iconSrc: '/assets/animals/cartoon/butterfly.svg',
-    iconEmoji: '🦋',
-    mapX: 34,
-    poolIds: ['bee', 'butterfly', 'ladybug', 'ant', 'snail', 'caterpillar'],
-  },
-  {
-    id: 10,
-    world: 'animals',
-    orderInWorld: 10,
-    titleVi: 'Tìm Bóng Muôn Loài',
-    titleEn: 'Animal Shadow Safari',
-    subtitleVi: 'Nhìn chiếc bóng đoán thú trên cạn, biển & côn trùng',
-    miniGame: 'animal-shadow',
-    roundsCount: 5,
-    iconSrc: '/assets/animals/cartoon/elephant.svg',
-    iconEmoji: '🐘',
-    mapX: 52,
-    poolIds: [
-      'dog',
-      'cat',
-      'horse',
-      'rabbit',
-      'lion',
-      'elephant',
-      'giraffe',
-      'panda',
-      'owl',
-      'penguin',
-      'dolphin',
-      'whale',
-      'octopus',
-      'crab',
-      'turtle',
-      'bee',
-      'butterfly',
-      'snail',
+    id: 'shapes',
+    titleVi: 'Đảo Hình Khối',
+    titleEn: 'Shape Block Island',
+    shortTitleVi: 'Hình Khối',
+    subtitleVi: 'Kéo thả khối hình, phân loại to nhỏ & lắp ghép đồ vật',
+    badgeEmoji: '🔷',
+    bgGradient: 'from-violet-300 via-fuchsia-200 to-amber-100',
+    cardGradient: 'from-violet-500 via-purple-500 to-indigo-600',
+    headerBg: 'bg-violet-600',
+    nodeBg: 'from-violet-400 to-purple-600',
+    nodeBorder: 'border-purple-900',
+    previewIcons: [
+      '/assets/shapes/triangle.svg',
+      '/assets/shapes/square.svg',
+      '/assets/shapes/circle.svg',
+      '/assets/shapes/star.svg',
     ],
   },
+];
 
-  // ========= WORLD 2: COLORS (5 levels) =========
+const COLOR_LEVELS: LevelConfig[] = [
   {
     id: 101,
     world: 'colors',
@@ -323,8 +187,9 @@ export const LEVELS: LevelConfig[] = [
     mapX: 50,
     poolIds: ['red', 'yellow', 'blue', 'green', 'orange', 'purple', 'pink', 'brown'],
   },
+];
 
-  // ========= WORLD 3: NUMBERS 1-10 (5 pure numeral-face levels) =========
+const NUMBER_LEVELS: LevelConfig[] = [
   {
     id: 201,
     world: 'numbers',
@@ -400,6 +265,192 @@ export const LEVELS: LevelConfig[] = [
     poolIds: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
     targetIds: ['3', '6', '8', '9', '10'],
   },
+];
+
+const SHAPE_LEVELS: LevelConfig[] = [
+  {
+    id: 301,
+    world: 'shapes',
+    orderInWorld: 1,
+    titleVi: 'Khuôn Hình Cơ Bản',
+    titleEn: 'Basic Shape Sorter',
+    subtitleVi: 'Kéo thả Hình Tròn, Vuông, Tam Giác vào khuôn',
+    miniGame: 'shape-sorter',
+    roundsCount: 4,
+    iconSrc: '/assets/shapes/circle.svg',
+    iconEmoji: '🔴',
+    mapX: 32,
+    poolIds: ['circle', 'square', 'triangle'],
+    targetIds: ['circle', 'square', 'triangle', 'circle'],
+  },
+  {
+    id: 302,
+    world: 'shapes',
+    orderInWorld: 2,
+    titleVi: 'Ngôi Sao & Trái Tim',
+    titleEn: 'Stars & Hearts',
+    subtitleVi: 'Kéo thả Chữ Nhật, Ngôi Sao, Trái Tim',
+    miniGame: 'shape-sorter',
+    roundsCount: 4,
+    iconSrc: '/assets/shapes/star.svg',
+    iconEmoji: '⭐',
+    mapX: 68,
+    poolIds: ['rectangle', 'star', 'heart', 'circle'],
+    targetIds: ['rectangle', 'star', 'heart', 'star'],
+  },
+  {
+    id: 303,
+    world: 'shapes',
+    orderInWorld: 3,
+    titleVi: 'Tám Hình Tinh Nghịch',
+    titleEn: 'Eight Playful Shapes',
+    subtitleVi: 'Làm quen Hình Thoi, Bầu Dục cùng 8 khối hình',
+    miniGame: 'shape-sorter',
+    roundsCount: 5,
+    iconSrc: '/assets/shapes/diamond.svg',
+    iconEmoji: '🔷',
+    mapX: 30,
+    poolIds: ['circle', 'square', 'triangle', 'rectangle', 'star', 'heart', 'diamond', 'oval'],
+    targetIds: ['diamond', 'oval', 'heart', 'triangle', 'square'],
+  },
+  {
+    id: 304,
+    world: 'shapes',
+    orderInWorld: 4,
+    titleVi: 'Bảng Gỗ Hai Ngăn',
+    titleEn: 'Double Slot Board',
+    subtitleVi: 'Kéo lần lượt 2 khối hình lắp đầy bảng gỗ',
+    miniGame: 'shape-sorter',
+    roundsCount: 4,
+    iconSrc: '/assets/shapes/square.svg',
+    iconEmoji: '🟦',
+    mapX: 70,
+    poolIds: ['circle', 'square', 'triangle', 'rectangle', 'star', 'heart', 'diamond', 'oval'],
+    targetIds: ['multi2'],
+  },
+  {
+    id: 305,
+    world: 'shapes',
+    orderInWorld: 5,
+    titleVi: 'Khối To & Khối Nhỏ',
+    titleEn: 'Big & Small Shapes',
+    subtitleVi: 'Phân loại kéo thả khối To và khối Nhỏ đúng khuôn',
+    miniGame: 'shape-classify',
+    roundsCount: 4,
+    iconSrc: '/assets/shapes/oval.svg',
+    iconEmoji: '🥚',
+    mapX: 32,
+    poolIds: ['circle', 'square', 'star', 'heart', 'triangle'],
+    targetIds: ['size'],
+  },
+  {
+    id: 306,
+    world: 'shapes',
+    orderInWorld: 6,
+    titleVi: 'Đúng Hình Đúng Màu',
+    titleEn: 'Shape & Color Match',
+    subtitleVi: 'Kéo khối trùng cả hình dạng lẫn màu sắc',
+    miniGame: 'shape-classify',
+    roundsCount: 4,
+    iconSrc: '/assets/shapes/heart.svg',
+    iconEmoji: '💖',
+    mapX: 68,
+    poolIds: ['circle', 'square', 'triangle', 'star', 'heart', 'diamond'],
+    targetIds: ['color'],
+  },
+  {
+    id: 307,
+    world: 'shapes',
+    orderInWorld: 7,
+    titleVi: 'Hộp Khối Ba Ngăn',
+    titleEn: 'Triple Slot Sorter',
+    subtitleVi: 'Xếp đầy 3 khối hình khác nhau vào chiếc hộp gỗ',
+    miniGame: 'shape-sorter',
+    roundsCount: 4,
+    iconSrc: '/assets/shapes/rectangle.svg',
+    iconEmoji: '🟩',
+    mapX: 34,
+    poolIds: ['circle', 'square', 'triangle', 'rectangle', 'star', 'heart', 'diamond', 'oval'],
+    targetIds: ['multi3'],
+  },
+  {
+    id: 308,
+    world: 'shapes',
+    orderInWorld: 8,
+    titleVi: 'Thử Thách Phân Loại',
+    titleEn: 'Classification Challenge',
+    subtitleVi: 'Kết hợp phân loại To/Nhỏ và Màu Sắc siêu vui',
+    miniGame: 'shape-classify',
+    roundsCount: 4,
+    iconSrc: '/assets/shapes/triangle.svg',
+    iconEmoji: '🔺',
+    mapX: 66,
+    poolIds: ['circle', 'square', 'triangle', 'rectangle', 'star', 'heart', 'diamond', 'oval'],
+    targetIds: ['mixed'],
+  },
+  {
+    id: 309,
+    world: 'shapes',
+    orderInWorld: 9,
+    titleVi: 'Xây Ngôi Nhà & Cây Thông',
+    titleEn: 'Build House & Tree',
+    subtitleVi: 'Lắp ghép Ngôi Nhà Nhỏ và Cây Thông từ khối hình',
+    miniGame: 'shape-builder',
+    roundsCount: 2,
+    iconSrc: '/assets/shapes/triangle.svg',
+    iconEmoji: '🏠',
+    mapX: 32,
+    targetIds: ['house', 'tree'],
+  },
+  {
+    id: 310,
+    world: 'shapes',
+    orderInWorld: 10,
+    titleVi: 'Đoàn Tàu & Thuyền Buồm',
+    titleEn: 'Train & Sailboat',
+    subtitleVi: 'Kéo khối lắp ghép Đoàn Tàu Hỏa và Thuyền Buồm',
+    miniGame: 'shape-builder',
+    roundsCount: 2,
+    iconSrc: '/assets/shapes/rectangle.svg',
+    iconEmoji: '🚂',
+    mapX: 68,
+    targetIds: ['train', 'sailboat'],
+  },
+  {
+    id: 311,
+    world: 'shapes',
+    orderInWorld: 11,
+    titleVi: 'Tên Lửa & Robot Vui Nhộn',
+    titleEn: 'Rocket & Robot',
+    subtitleVi: 'Chế tạo Tên Lửa Vũ Trụ và Bạn Robot từ khối hình',
+    miniGame: 'shape-builder',
+    roundsCount: 2,
+    iconSrc: '/assets/shapes/diamond.svg',
+    iconEmoji: '🚀',
+    mapX: 34,
+    targetIds: ['rocket', 'robot'],
+  },
+  {
+    id: 312,
+    world: 'shapes',
+    orderInWorld: 12,
+    titleVi: 'Kiến Trúc Sư Nhí Tài Ba',
+    titleEn: 'Master Shape Architect',
+    subtitleVi: 'Xây Lâu Đài Cổ Tích, Cây Kem & các mô hình tuyệt đẹp',
+    miniGame: 'shape-builder',
+    roundsCount: 4,
+    iconSrc: '/assets/shapes/star.svg',
+    iconEmoji: '🏰',
+    mapX: 52,
+    targetIds: ['castle', 'icecream', 'house', 'rocket'],
+  },
+];
+
+export const LEVELS: LevelConfig[] = [
+  ...ANIMAL_LEVELS,
+  ...COLOR_LEVELS,
+  ...NUMBER_LEVELS,
+  ...SHAPE_LEVELS,
 ];
 
 export function getLevelsForWorld(worldId: WorldId): LevelConfig[] {
@@ -614,6 +665,217 @@ function buildNumberFaceQuestion(
   };
 }
 
+function buildShapeSorterSingle(targetId: ShapeId, pool: ShapeId[]): RoundQuestion {
+  const target = SHAPES_BY_ID[targetId];
+  const choices = pickDistinct(pool, Math.min(4, Math.max(3, pool.length)), targetId);
+  const pieces: ShapePieceSpec[] = choices.map((sid, idx) => {
+    const sh = SHAPES_BY_ID[sid];
+    return {
+      pieceId: `piece-${sid}-${idx}`,
+      shape: sid,
+      colorHex: sh.colorHex,
+      darkHex: sh.darkHex,
+      labelVi: sh.nameVi,
+      labelEn: sh.nameEn,
+    };
+  });
+
+  return {
+    kind: 'shape-sorter',
+    promptVi: `Bé hãy kéo ${target.nameVi} thả vào đúng khuôn nhé!`,
+    promptEn: `Drag the ${target.nameEn} into its matching slot!`,
+    promptVoiceKey: `drag_shape_${target.id}`,
+    targetId: target.id,
+    targetShapeId: target.id,
+    shapePuzzle: {
+      boardLayout: 'row',
+      slots: [
+        {
+          slotId: `slot-${target.id}`,
+          acceptShape: target.id,
+          labelVi: target.nameVi,
+        },
+      ],
+      pieces,
+    },
+    options: [],
+    successVi: `Giỏi quá! Đúng là ${target.nameVi} rồi!`,
+    successEn: `Awesome! That is a ${target.nameEn}!`,
+    successVoiceKey: `win_shape_${target.id}`,
+  };
+}
+
+function buildShapeSorterMulti(pool: ShapeId[], slotCount: 2 | 3): RoundQuestion {
+  const picked = shuffle(pool).slice(0, slotCount);
+  const distractor = shuffle(pool.filter((s) => !picked.includes(s)))[0];
+  const pieceShapes = shuffle(distractor && slotCount === 2 ? [...picked, distractor] : [...picked]);
+
+  const slots: ShapeSlotSpec[] = picked.map((sid, idx) => ({
+    slotId: `slot-${sid}-${idx}`,
+    acceptShape: sid,
+    labelVi: SHAPES_BY_ID[sid].nameVi,
+  }));
+
+  const pieces: ShapePieceSpec[] = pieceShapes.map((sid, idx) => {
+    const sh = SHAPES_BY_ID[sid];
+    return {
+      pieceId: `piece-${sid}-${idx}`,
+      shape: sid,
+      colorHex: sh.colorHex,
+      darkHex: sh.darkHex,
+      labelVi: sh.nameVi,
+      labelEn: sh.nameEn,
+    };
+  });
+
+  return {
+    kind: 'shape-sorter',
+    promptVi: 'Bé kéo các khối hình thả vào đúng khuôn trống nhé!',
+    promptEn: 'Drag each shape block into its matching slot!',
+    promptVoiceKey: 'prompt_shape_multi',
+    targetId: picked[0],
+    shapePuzzle: {
+      boardLayout: 'row',
+      slots,
+      pieces,
+    },
+    options: [],
+    successVi: 'Tuyệt vời! Bé xếp đúng hết các khối hình rồi!',
+    successEn: 'Wonderful! You matched all the shapes!',
+    successVoiceKey: 'win_shape_multi',
+  };
+}
+
+function buildShapeSizeRound(shapeId: ShapeId): RoundQuestion {
+  const sh = SHAPES_BY_ID[shapeId];
+  const slots: ShapeSlotSpec[] = [
+    {
+      slotId: `slot-${shapeId}-lg`,
+      acceptShape: shapeId,
+      acceptSize: 'lg',
+      sizeScale: 1.18,
+      labelVi: 'Khối TO',
+    },
+    {
+      slotId: `slot-${shapeId}-sm`,
+      acceptShape: shapeId,
+      acceptSize: 'sm',
+      sizeScale: 0.72,
+      labelVi: 'Khối NHỎ',
+    },
+  ];
+  const pieces: ShapePieceSpec[] = shuffle([
+    {
+      pieceId: `p-${shapeId}-lg`,
+      shape: shapeId,
+      colorHex: sh.colorHex,
+      darkHex: sh.darkHex,
+      sizeTag: 'lg',
+      sizeScale: 1.18,
+      labelVi: `${sh.nameVi} To`,
+      labelEn: `Big ${sh.nameEn}`,
+    },
+    {
+      pieceId: `p-${shapeId}-sm`,
+      shape: shapeId,
+      colorHex: sh.colorHex,
+      darkHex: sh.darkHex,
+      sizeTag: 'sm',
+      sizeScale: 0.72,
+      labelVi: `${sh.nameVi} Nhỏ`,
+      labelEn: `Small ${sh.nameEn}`,
+    },
+  ]);
+
+  return {
+    kind: 'shape-classify',
+    promptVi: 'Bé kéo khối hình To và Nhỏ thả vào đúng khuôn nhé!',
+    promptEn: 'Match the big and small shapes to their slots!',
+    promptVoiceKey: 'prompt_shape_size',
+    targetId: shapeId,
+    shapePuzzle: {
+      boardLayout: 'row',
+      slots,
+      pieces,
+    },
+    options: [],
+    successVi: 'Tuyệt vời! Bé xếp đúng hết các khối hình rồi!',
+    successEn: 'Wonderful! You matched all the shapes!',
+    successVoiceKey: 'win_shape_multi',
+  };
+}
+
+function buildShapeColorRound(shapeId: ShapeId): RoundQuestion {
+  const sh = SHAPES_BY_ID[shapeId];
+  const palette = shuffle([
+    { hex: '#ef4444', dark: '#b91c1c', vi: 'Đỏ', en: 'Red' },
+    { hex: '#3b82f6', dark: '#1d4ed8', vi: 'Xanh dương', en: 'Blue' },
+    { hex: '#22c55e', dark: '#15803d', vi: 'Xanh lá', en: 'Green' },
+    { hex: '#eab308', dark: '#a16207', vi: 'Vàng', en: 'Yellow' },
+    { hex: '#a855f7', dark: '#7e22ce', vi: 'Tím', en: 'Purple' },
+  ]).slice(0, 3);
+
+  const pickedColors = palette.slice(0, 2);
+  const slots: ShapeSlotSpec[] = pickedColors.map((c, i) => ({
+    slotId: `slot-${shapeId}-c${i}`,
+    acceptShape: shapeId,
+    acceptColorHex: c.hex,
+    hintColorHex: c.hex,
+    labelVi: `${sh.nameVi} ${c.vi}`,
+  }));
+
+  const pieces: ShapePieceSpec[] = shuffle(
+    palette.map((c, i) => ({
+      pieceId: `p-${shapeId}-c${i}`,
+      shape: shapeId,
+      colorHex: c.hex,
+      darkHex: c.dark,
+      labelVi: `${sh.nameVi} ${c.vi}`,
+      labelEn: `${c.en} ${sh.nameEn}`,
+    })),
+  );
+
+  return {
+    kind: 'shape-classify',
+    promptVi: 'Bé kéo khối hình vào khuôn cùng hình và cùng màu nhé!',
+    promptEn: 'Drag each shape to the matching shape and color!',
+    promptVoiceKey: 'prompt_shape_color',
+    targetId: shapeId,
+    shapePuzzle: {
+      boardLayout: 'row',
+      slots,
+      pieces,
+    },
+    options: [],
+    successVi: 'Tuyệt vời! Bé xếp đúng hết các khối hình rồi!',
+    successEn: 'Wonderful! You matched all the shapes!',
+    successVoiceKey: 'win_shape_multi',
+  };
+}
+
+function buildShapeBlueprintRound(blueprintId: ShapeBlueprintDef['id']): RoundQuestion {
+  const bp = SHAPE_BLUEPRINTS[blueprintId];
+  return {
+    kind: 'shape-builder',
+    promptVi: bp.promptVi,
+    promptEn: bp.promptEn,
+    promptVoiceKey: `prompt_build_${bp.id}`,
+    targetId: bp.id,
+    shapePuzzle: {
+      boardLayout: 'blueprint',
+      blueprintId: bp.id,
+      blueprintTitleVi: bp.titleVi,
+      blueprintEmoji: bp.emoji,
+      slots: bp.slots,
+      pieces: shuffle(bp.pieces),
+    },
+    options: [],
+    successVi: bp.successVi,
+    successEn: bp.successEn,
+    successVoiceKey: `win_build_${bp.id}`,
+  };
+}
+
 export function generateRoundsForLevel(levelId: number): RoundQuestion[] {
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[0];
   const rounds: RoundQuestion[] = [];
@@ -625,9 +887,49 @@ export function generateRoundsForLevel(levelId: number): RoundQuestion[] {
   ) {
     const pool = (level.poolIds as AnimalId[]) ?? ANIMALS.map((a) => a.id);
     const targetPool = (level.targetIds as AnimalId[]) ?? pool;
-    const targets = shuffle(targetPool).slice(0, level.roundsCount);
-    for (const target of targets) {
+    const expanded = [...shuffle(targetPool), ...shuffle(targetPool)].slice(0, level.roundsCount);
+    for (const target of expanded) {
       rounds.push(buildAnimalQuestion(level.miniGame, target, pool));
+    }
+    return rounds;
+  }
+
+  if (level.miniGame === 'animal-habitat-quiz') {
+    const pool = (level.poolIds as AnimalId[]) ?? ANIMALS.map((a) => a.id);
+    const targets = [...shuffle(pool), ...shuffle(pool)].slice(0, level.roundsCount);
+    for (const target of targets) {
+      rounds.push(buildHabitatQuestion(target));
+    }
+    return rounds;
+  }
+
+  if (level.miniGame === 'animal-food-quiz') {
+    const pool = (level.poolIds as AnimalId[]) ?? ANIMALS.map((a) => a.id);
+    const usedFood = new Set<string>();
+    for (let i = 0; i < level.roundsCount; i++) {
+      let q = buildFoodQuestion(pool);
+      for (let tries = 0; tries < 6 && q.foodClue && usedFood.has(q.foodClue.id); tries++) {
+        q = buildFoodQuestion();
+      }
+      if (q.foodClue) usedFood.add(q.foodClue.id);
+      rounds.push(q);
+    }
+    return rounds;
+  }
+
+  if (level.miniGame === 'animal-trait-quiz') {
+    const pickedRiddles = shuffle(TRAIT_RIDDLES).slice(0, level.roundsCount);
+    for (const r of pickedRiddles) {
+      rounds.push(buildTraitQuestion(r));
+    }
+    return rounds;
+  }
+
+  if (level.miniGame === 'animal-match-card') {
+    const pool = (level.poolIds as AnimalId[]) ?? ANIMALS.map((a) => a.id);
+    const targets = [...shuffle(pool), ...shuffle(pool)].slice(0, level.roundsCount);
+    for (const target of targets) {
+      rounds.push(buildAnimalMatchQuestion(target, pool));
     }
     return rounds;
   }
@@ -658,6 +960,48 @@ export function generateRoundsForLevel(levelId: number): RoundQuestion[] {
     picked.forEach((c, idx) => {
       rounds.push(buildColorQuestion(kinds[idx % kinds.length], c, pool));
     });
+    return rounds;
+  }
+
+  if (level.miniGame === 'shape-sorter') {
+    const pool = (level.poolIds as ShapeId[]) ?? SHAPES.map((s) => s.id);
+    const modeTag = level.targetIds?.[0];
+    if (modeTag === 'multi2' || modeTag === 'multi3') {
+      const slotsCount = modeTag === 'multi3' ? 3 : 2;
+      for (let i = 0; i < level.roundsCount; i++) {
+        rounds.push(buildShapeSorterMulti(pool, slotsCount));
+      }
+      return rounds;
+    }
+    const targets = [...shuffle((level.targetIds as ShapeId[]) ?? pool), ...shuffle(pool)].slice(
+      0,
+      level.roundsCount,
+    );
+    for (const target of targets) {
+      rounds.push(buildShapeSorterSingle(target, pool));
+    }
+    return rounds;
+  }
+
+  if (level.miniGame === 'shape-classify') {
+    const pool = (level.poolIds as ShapeId[]) ?? SHAPES.map((s) => s.id);
+    const modeTag = level.targetIds?.[0] ?? 'size';
+    const picked = [...shuffle(pool), ...shuffle(pool)].slice(0, level.roundsCount);
+    picked.forEach((sh, idx) => {
+      if (modeTag === 'size' || (modeTag === 'mixed' && idx % 2 === 0)) {
+        rounds.push(buildShapeSizeRound(sh));
+      } else {
+        rounds.push(buildShapeColorRound(sh));
+      }
+    });
+    return rounds;
+  }
+
+  if (level.miniGame === 'shape-builder') {
+    const blueprintIds = (level.targetIds ?? ['house', 'tree']) as ShapeBlueprintDef['id'][];
+    for (const bpId of blueprintIds.slice(0, level.roundsCount)) {
+      rounds.push(buildShapeBlueprintRound(bpId));
+    }
     return rounds;
   }
 

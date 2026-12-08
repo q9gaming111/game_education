@@ -33,8 +33,8 @@ export function SplashScreen({ visualStyle, onStart }: SplashScreenProps) {
         <h1 className="mt-4 text-4xl font-black tracking-tight text-white drop-shadow-[0_4px_0_rgba(14,116,144,0.65)] sm:text-5xl md:text-6xl">
           Đảo Nhí Phiêu Lưu
         </h1>
-        <p className="mt-2 text-lg font-extrabold text-sky-950/85 md:text-2xl">
-          🐾 Động Vật • 🎨 Màu Sắc • 🔢 Chữ Số
+        <p className="mt-2 text-base font-extrabold text-sky-950/85 sm:text-lg md:text-2xl">
+          🐾 Động Vật • 🎨 Màu Sắc • 🔢 Chữ Số • 🔷 Hình Khối
         </p>
       </div>
 

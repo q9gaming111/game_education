@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Audit 36 animal assets & 100% Southern VI voices
+      - name: Audit 100 animal assets, 8 shape SVGs & 100% Southern VI voices
         run: npm run audit:assets
 
       - name: TypeScript check & production build
